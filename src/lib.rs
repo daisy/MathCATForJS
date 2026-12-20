@@ -21,7 +21,6 @@ pub mod ffi {
     impl MathCatError {
         pub fn message_write(&self, write: &mut DiplomatWrite) {
             let _ = write.write_str(&self.0);
-            write.flush();
         }
     }
 
@@ -47,7 +46,6 @@ pub mod ffi {
             match self.0.get(index) {
                 Some(s) => {
                     let _ = write.write_str(s);
-                    write.flush();
                     true
                 }
                 None => false,
@@ -68,34 +66,29 @@ pub mod ffi {
 
         pub fn get_version(write: &mut DiplomatWrite) {
             let _ = write.write_str(&interface::get_version());
-            write.flush();
         }
 
         pub fn set_mathml(mathml_str: &str, write: &mut DiplomatWrite) -> Result<(), Box<MathCatError>> {
             let cleaned = interface::set_mathml(mathml_str).map_err(to_ffi_error)?;
             let _ = write.write_str(&cleaned);
-            write.flush();
             Ok(())
         }
 
         pub fn get_spoken_text(write: &mut DiplomatWrite) -> Result<(), Box<MathCatError>> {
             let text = interface::get_spoken_text().map_err(to_ffi_error)?;
             let _ = write.write_str(&text);
-            write.flush();
             Ok(())
         }
 
         pub fn get_overview_text(write: &mut DiplomatWrite) -> Result<(), Box<MathCatError>> {
             let text = interface::get_overview_text().map_err(to_ffi_error)?;
             let _ = write.write_str(&text);
-            write.flush();
             Ok(())
         }
 
         pub fn get_preference(name: &str, write: &mut DiplomatWrite) -> Result<(), Box<MathCatError>> {
             let value = interface::get_preference(name).map_err(to_ffi_error)?;
             let _ = write.write_str(&value);
-            write.flush();
             Ok(())
         }
 
@@ -106,14 +99,12 @@ pub mod ffi {
         pub fn get_braille(nav_node_id: &str, write: &mut DiplomatWrite) -> Result<(), Box<MathCatError>> {
             let braille = interface::get_braille(nav_node_id).map_err(to_ffi_error)?;
             let _ = write.write_str(&braille);
-            write.flush();
             Ok(())
         }
 
         pub fn get_navigation_braille(write: &mut DiplomatWrite) -> Result<(), Box<MathCatError>> {
             let braille = interface::get_navigation_braille().map_err(to_ffi_error)?;
             let _ = write.write_str(&braille);
-            write.flush();
             Ok(())
         }
 
@@ -128,14 +119,12 @@ pub mod ffi {
             let speech = interface::do_navigate_keypress(key, shift_key, control_key, alt_key, meta_key)
                 .map_err(to_ffi_error)?;
             let _ = write.write_str(&speech);
-            write.flush();
             Ok(())
         }
 
         pub fn do_navigate_command(command: &str, write: &mut DiplomatWrite) -> Result<(), Box<MathCatError>> {
             let speech = interface::do_navigate_command(command).map_err(to_ffi_error)?;
             let _ = write.write_str(&speech);
-            write.flush();
             Ok(())
         }
 
@@ -146,14 +135,12 @@ pub mod ffi {
         pub fn get_navigation_mathml(write: &mut DiplomatWrite) -> Result<usize, Box<MathCatError>> {
             let (mathml, offset) = interface::get_navigation_mathml().map_err(to_ffi_error)?;
             let _ = write.write_str(&mathml);
-            write.flush();
             Ok(offset)
         }
 
         pub fn get_navigation_mathml_id(write: &mut DiplomatWrite) -> Result<usize, Box<MathCatError>> {
             let (id, offset) = interface::get_navigation_mathml_id().map_err(to_ffi_error)?;
             let _ = write.write_str(&id);
-            write.flush();
             Ok(offset)
         }
 
@@ -169,7 +156,6 @@ pub mod ffi {
             let (id, offset) =
                 interface::get_navigation_node_from_braille_position(position).map_err(to_ffi_error)?;
             let _ = write.write_str(&id);
-            write.flush();
             Ok(offset)
         }
 

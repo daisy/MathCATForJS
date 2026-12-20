@@ -55,6 +55,24 @@ pub mod ffi {
         }
     }
 
+    /// What `get_navigation_highlight_ids` returns: the ids of the MathML elements to highlight, and the character to
+    /// highlight (starting at 1) when there is one id and it is a leaf (0 means all of the elements).
+    #[diplomat::opaque]
+    pub struct MathCatNavigationHighlight {
+        ids: Vec<String>,
+        character: usize,
+    }
+
+    impl MathCatNavigationHighlight {
+        pub fn ids(&self) -> Box<MathCatStringList> {
+            Box::new(MathCatStringList(self.ids.clone()))
+        }
+
+        pub fn character(&self) -> usize {
+            self.character
+        }
+    }
+
     /// The start/end braille cell positions returned by `get_braille_position`.
     pub struct BraillePosition {
         pub start: usize,
@@ -155,6 +173,16 @@ pub mod ffi {
             let _ = write.write_str(&id);
             write.flush();
             Ok(offset)
+        }
+
+        /// The ids of the MathML elements to highlight for the current navigation node, and the character to highlight.
+        /// A node that intent made (e.g., `v₀` in `v₀²`) is not displayed: the MathML elements in it are returned
+        /// (`v` and `0`), in document order. If there are none (e.g., a literal in an intent), the id of the element it
+        /// came from is returned. Unless intent made the navigation node, this is the same as `get_navigation_mathml_id`
+        /// with the id in a list.
+        pub fn get_navigation_highlight_ids() -> Result<Box<MathCatNavigationHighlight>, Box<MathCatError>> {
+            let (ids, character) = interface::get_navigation_highlight_ids().map_err(to_ffi_error)?;
+            Ok(Box::new(MathCatNavigationHighlight { ids, character }))
         }
 
         pub fn get_braille_position() -> Result<BraillePosition, Box<MathCatError>> {
